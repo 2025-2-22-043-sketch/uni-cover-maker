@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniCover Maker — Academic Cover Page Builder</title>
+<style>
+:root{--ink:#182230;--muted:#687586;--line:#dce2e9;--blue:#2457a6;--bg:#f3f5f8;--panel:#fff;--paper:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 12px;color:var(--ink)}
+button:hover{border-color:#9aabc2;background:#f8faff}.primary{background:var(--blue);border-color:var(--blue);color:white}.primary:hover{background:#19488f;color:#fff}
+header{height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.4px}.brand span{color:var(--blue)}.top-actions{display:flex;gap:8px;align-items:center}
+.app{display:grid;grid-template-columns:310px minmax(420px,1fr) 270px;gap:14px;padding:14px;max-width:1600px;margin:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}.panel h2{font-size:14px;margin:0 0 12px}.panel h3{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:18px 0 9px}
+.field{display:flex;flex-direction:column;gap:5px;margin:0 0 10px}.field label{font-size:12px;font-weight:650;color:#455366}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:7px;padding:8px 9px;background:#fff;min-width:0;color:var(--ink);font-size:13px}.field textarea{min-height:55px;resize:vertical}
+.row{display:flex;gap:7px}.row>*{flex:1;min-width:0}.small{font-size:11px;color:var(--muted);line-height:1.45}.templates{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tpl{padding:7px;text-align:left}.tpl.active{border:2px solid var(--blue);padding:6px;background:#f3f7ff}.thumb{height:72px;background:#f8f9fb;border:1px solid #e4e8ee;border-radius:4px;margin-bottom:6px;position:relative;overflow:hidden}.thumb:before{content:"";position:absolute;left:20%;right:20%;top:14px;height:3px;background:#42536c}.thumb:after{content:"";position:absolute;left:30%;right:30%;top:26px;height:2px;background:#9aa7b8;box-shadow:0 12px 0 #c2cad5,0 24px 0 #c2cad5}.tpl strong{font-size:11px;display:block}
+.workspace{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}.workbar{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.workbar .group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.workbar button{font-size:12px;padding:7px 9px}.stage{width:100%;min-height:700px;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:18px;background:#e9edf2;border:1px solid #dce2e9;border-radius:12px}
+.paper{position:relative;width:595.28px;height:841.89px;min-width:595.28px;background:var(--paper);box-shadow:0 5px 22px #26384a20;overflow:hidden;transform-origin:top center}
+.paper:after{content:"";position:absolute;inset:0;pointer-events:none;border:0 solid transparent}
+.guides{position:absolute;inset:0;pointer-events:none;z-index:999;display:none}.guides.active{display:block}.guide{position:absolute;background:#e04b62;opacity:.9;pointer-events:none}.guide.v{top:0;bottom:0;width:1px}.guide.h{left:0;right:0;height:1px}.guide.left{left:0}.guide.center{left:50%}.guide.right{right:0}.guide.mid{top:50%}.guide.top{top:0}.guide.bottom{bottom:0}
+.el{position:absolute;min-width:24px;min-height:20px;padding:2px 5px;cursor:move;white-space:pre-wrap;overflow-wrap:anywhere;outline:1px dashed transparent;user-select:none;touch-action:none}
+.el:hover{outline:1px dashed #9bb5dd}.el.selected{outline:1.5px solid #2878d0;background:#2878d00a;z-index:4}.el[contenteditable=true]{cursor:text;user-select:text;touch-action:auto}
+.el.logo{padding:0;display:flex;align-items:center;justify-content:center}.el.logo img{width:100%;height:100%;object-fit:contain;pointer-events:none}.handle{position:absolute;width:9px;height:9px;background:#2878d0;border:1px solid white;right:-5px;bottom:-5px;cursor:nwse-resize;display:none}.selected .handle{display:block}
+#emptyHint{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#a0a9b6;font-size:13px;pointer-events:none}
+.right-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.right-actions button{font-size:12px}
+.status{font-size:11px;color:var(--muted);margin-top:8px;min-height:16px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(max-width:1100px){.app{grid-template-columns:280px minmax(380px,1fr)}.rightpanel{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.rightpanel>section{min-width:0}}
+@media(max-width:720px){header{padding:0 10px;height:auto;min-height:56px}.brand{font-size:17px}.top-actions{gap:5px}.top-actions button{padding:7px 8px;font-size:11px}.app{display:flex;flex-direction:column;padding:8px;gap:9px}.stage{min-height:520px;padding:10px;justify-content:flex-start;overflow:auto}.workspace{align-items:stretch}.workbar{position:sticky;top:56px;z-index:3}.workbar button{padding:8px 9px}.rightpanel{display:block}.top-actions .optional{display:none}.panel{padding:12px}.templates{grid-template-columns:repeat(3,minmax(0,1fr))}.tpl{padding:5px}.thumb{height:52px}.tpl strong{font-size:10px}}
+@media print{@page{size:A4;margin:0}html,body{width:210mm;height:297mm;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden!important}header,.leftpanel,.rightpanel,.workbar,.workspace>.small{display:none!important}.app{display:block!important;width:210mm!important;height:297mm!important;padding:0!important;margin:0!important}.workspace{display:block!important;width:210mm!important;height:297mm!important}.stage{display:block!important;width:210mm!important;height:297mm!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:#fff!important;overflow:hidden!important}.paper{display:block!important;box-shadow:none!important;margin:0!important;width:595.28px!important;height:841.89px!important;min-width:595.28px!important;transform:scale(1.333333)!important;transform-origin:top left!important;break-after:auto!important;page-break-after:auto!important}.guides{display:none!important}.el{outline:none!important;background:transparent!important}.el .handle{display:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">UniCover Maker</div>
+  <div class="top-actions">
+    <span class="small optional">Academic Cover Page Builder</span>
+    <button id="saveBtn">Save design</button><button id="loadBtn">Open saved</button>
+    <button class="primary" id="pdfBtn">Download PDF</button>
+  </div>
+</header>
+<div class="app">
+<aside class="panel leftpanel">
+  <h2>1. Quick setup</h2>
+  <div class="field"><label>Document type</label><select id="docType"><option>Report</option><option>Assignment</option><option>Experiment</option><option>Project</option><option>Thesis</option><option>Other</option></select></div>
+  <div class="field" id="customDocWrap" hidden><label>Custom document title</label><input id="customDoc" placeholder="e.g. Lab Work"></div>
+  <div class="field"><label>University / Institution</label><input id="university" value="East West University"></div>
+  <div class="field"><label>Department</label><input id="department" value="Department of Civil Engineering"></div>
+  <div class="field"><label>Course title</label><input id="courseTitle" placeholder="e.g. Engineering Geology and Geomorphology"></div>
+  <div class="row">
+    <div class="field"><label>Course code</label><input id="courseCode" placeholder="e.g. CE7203"></div>
+    <div class="field"><label>Section</label><input id="section" placeholder="e.g. 1"></div>
+  </div>
+  <div class="field"><label>Course layout</label><select id="courseLayout"><option value="row">Code and title side by side</option><option value="column">Code above title</option><option value="separate">Separate movable boxes</option></select></div>
+  <div class="row">
+    <div class="field"><label>Semester</label><input id="semester" placeholder="e.g. Spring 2027"></div>
+    <div class="field"><label>Academic year</label><input id="academicYear" placeholder="2026–2027"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Assignment / Experiment No.</label><input id="workNo" placeholder="01"></div>
+    <div class="field"><label>Date of submission</label><input id="submissionDate" type="date"></div>
+  </div>
+  <h3>People</h3>
+  <div class="field"><label>Submitted to</label><textarea id="submittedTo" placeholder="Name, designation, department"></textarea></div>
+  <div class="field"><label>Submitted by</label><textarea id="submittedBy" placeholder="Name, ID, section"></textarea></div>
+  <h3>University logo</h3>
+  <div class="field"><input type="file" id="logoUpload" accept="image/png,image/jpeg,image/svg+xml,image/webp"></div>
+  <div class="row"><div class="field"><label>Logo width (px)</label><input id="logoWidth" type="number" min="20" max="300" value="105"></div><div class="field"><label>Logo height (px)</label><input id="logoHeight" type="number" min="20" max="300" value="105"></div></div>
+  <button id="removeLogo">Remove logo</button>
+  <p class="small">Quick setup fills the cover automatically. You can then move every text box and the logo anywhere on the page.</p>
+</aside>
+
+<main class="workspace">
+  <div class="workbar">
+    <div class="group">
+      <button id="addText">+ Add text box</button>
+      <button id="deleteEl">Delete selected</button>
+      <button id="resetLayout">Reset layout</button>
+    </div>
+    <div class="group">
+      <button id="zoomOut">−</button><span class="small" id="zoomLabel">100%</span><button id="zoomIn">+</button>
+      <button id="fitBtn">Fit</button>
+    </div>
+  </div>
+  <div class="stage" id="stage"><div class="paper" id="paper"><div id="emptyHint">Your cover page</div><div class="guides" id="guides"><i class="guide v left"></i><i class="guide v center"></i><i class="guide v right"></i><i class="guide h top"></i><i class="guide h mid"></i><i class="guide h bottom"></i></div></div></div>
+  <div class="small">Tip: Click a text box to select it. Drag it to any position. Double-click the text to edit it directly. Resize from the blue corner.</div>
+</main>
+
+<aside class="panel rightpanel">
+  <section>
+    <h2>2. Templates</h2>
+    <div class="templates" id="templates">
+      <button class="tpl active" data-template="classic"><div class="thumb"></div><strong>Classic Academic</strong></button>
+      <button class="tpl" data-template="formal"><div class="thumb"></div><strong>Professional</strong></button>
+      <button class="tpl" data-template="modern"><div class="thumb"></div><strong>Modern Academic</strong></button>
+      <button class="tpl" data-template="minimal"><div class="thumb"></div><strong>Minimal</strong></button>
+      <button class="tpl" data-template="engineering"><div class="thumb"></div><strong>Engineering</strong></button>
+      <button class="tpl" data-template="blank"><div class="thumb"></div><strong>Blank A4</strong></button>
+    </div>
+  </section>
+  <section>
+    <hr><h2>3. Selected text / box</h2>
+    <div class="field"><label>Text content</label><textarea id="editText" placeholder="Select a text box"></textarea></div>
+    <div class="row"><div class="field"><label>Font</label><select id="fontFamily"><option>Times New Roman</option><option>Arial</option><option>Georgia</option><option>Calibri</option><option>Cambria</option><option>Verdana</option></select></div><div class="field"><label>Size (pt)</label><input id="fontSize" type="number" min="6" max="72" value="14"></div></div>
+    <div class="row"><div class="field"><label>Text color</label><input id="textColor" type="color" value="#111111"></div><div class="field"><label>Alignment</label><select id="textAlign"><option>center</option><option>left</option><option>right</option></select></div></div>
+    <div class="right-actions">
+      <button id="boldBtn"><b>B</b> Bold</button><button id="italicBtn"><i>I</i> Italic</button>
+      <button id="underlineBtn"><u>U</u> Underline</button><button id="bringFront">Bring forward</button>
+    </div>
+    <hr>
+    <h2>4. Page</h2>
+    <div class="field"><label>Page background</label><input id="pageColor" type="color" value="#ffffff"></div>
+    <div class="field"><label>Page border</label><select id="pageBorder"><option value="none">None</option><option value="1px solid #222">Single thin</option><option value="2px solid #222">Single thick</option><option value="3px double #222">Double line</option></select></div>
+    <div class="status" id="status"></div>
+  </section>
+</aside>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), paper=$('paper'), stage=$('stage');
+const fields=['docType','customDoc','university','department','courseTitle','courseCode','section','courseLayout','semester','academicYear','workNo','submissionDate','submittedTo','submittedBy'];
+let selected=null, zoom=1, logoData='', z=10, saved=[];
+const defaults={
+ classic:{university:[130,55,335,36,18,true],doc:[190,105,215,30,17,true],courseTitle:[65,175,465,48,15,true],courseCode:[150,245,295,30,15,true],section:[180,285,235,30,14,true],workNo:[170,345,255,30,14,true],submittedTo:[115,430,365,105,14,true],submittedBy:[130,590,335,90,14,true],submissionDate:[130,755,335,30,13,true],semester:[150,715,295,26,12,true],department:[95,145,405,25,12,true]},
+ formal:{university:[120,65,355,36,19,true],doc:[180,120,235,32,18,true],courseTitle:[60,205,475,45,15,true],courseCode:[140,270,315,30,15,true],section:[180,310,235,28,14,true],workNo:[170,365,255,28,14,true],submittedTo:[110,445,375,100,14,true],submittedBy:[130,590,335,90,14,true],submissionDate:[130,760,335,28,13,true],semester:[150,720,295,25,12,true],department:[95,165,405,25,12,true]},
+ modern:{university:[55,55,485,40,20,true],doc:[55,112,485,34,18,false],courseTitle:[55,205,485,48,16,false],courseCode:[55,275,230,30,14,false],section:[315,275,225,30,14,false],workNo:[55,330,485,30,14,false],submittedTo:[55,425,230,110,13,false],submittedBy:[315,425,225,110,13,false],submissionDate:[55,755,485,30,13,false],semester:[55,715,485,25,12,false],department:[55,165,485,25,12,false]},
+ minimal:{university:[70,70,455,35,18,true],doc:[70,125,455,30,16,true],courseTitle:[70,220,455,45,15,true],courseCode:[70,290,455,28,14,true],section:[70,325,455,28,14,true],workNo:[70,380,455,28,14,true],submittedTo:[70,465,455,95,13,true],submittedBy:[70,600,455,90,13,true],submissionDate:[70,755,455,28,12,true],semester:[70,720,455,25,12,true],department:[70,175,455,25,12,true]},
+ engineering:{university:[135,50,325,36,18,true],doc:[180,100,235,30,17,true],courseTitle:[45,180,505,45,15,true],courseCode:[55,250,225,30,14,false],section:[315,250,225,30,14,false],workNo:[55,310,485,30,14,false],submittedTo:[70,405,215,120,13,false],submittedBy:[310,405,230,120,13,false],submissionDate:[100,755,395,28,13,true],semester:[100,715,395,25,12,true],department:[80,145,435,25,12,true]}
+};
+function val(id){return $(id).value.trim()}
+function docName(){return val('docType')==='Other'?val('customDoc'):val('docType')}
+function dateText(){let v=val('submissionDate');if(!v)return 'Date of Submission: [Date]';let d=new Date(v+'T00:00:00');return 'Date of Submission: '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}
+function textMap(){
+ const course=val('courseTitle'), code=val('courseCode'), layout=val('courseLayout');
+ const submittedTo=val('submittedTo'), submittedBy=val('submittedBy');
+ return {
+  university:val('university'), department:val('department'), doc:docName(),
+  courseTitle:course,
+  courseCode:code,
+  section:val('section')?'Section: '+val('section'):'',
+  workNo:val('workNo')?'Assignment / Experiment No.: '+val('workNo'):'',
+  submittedTo:submittedTo?'Submitted To:\n'+submittedTo:'',
+  submittedBy:submittedBy?'Submitted By:\n'+submittedBy:'',
+  submissionDate:val('submissionDate')?dateText():'',
+  semester:val('semester')?'Semester: '+val('semester'):'',
+  academicYear:val('academicYear')?'Academic Year: '+val('academicYear'):''
+ };
+}
+function setBoxText(el,text){let h=el.querySelector('.handle');el.textContent=text;if(h)el.appendChild(h)}
+function makeEl(id,text,box,extra={}){let el=document.createElement('div');el.className='el';el.dataset.id=id;setBoxText(el,text);el.style.left=box[0]+'px';el.style.top=box[1]+'px';el.style.width=box[2]+'px';el.style.minHeight=box[3]+'px';el.style.fontSize=box[4]+'pt';el.style.textAlign=box[5]?'center':'left';el.style.fontFamily='Times New Roman';el.style.fontWeight=['university','doc','courseTitle','courseCode','submittedTo','submittedBy'].includes(id)?'bold':'normal';el.style.zIndex=++z;el.addEventListener('pointerdown',startDrag);let handle=document.createElement('span');handle.className='handle';handle.addEventListener('pointerdown',startResize);el.appendChild(handle);el.addEventListener('dblclick',()=>{el.contentEditable='true';el.focus()});el.addEventListener('blur',()=>{el.contentEditable='false';syncInputFromBox(el)});el.addEventListener('input',()=>{if(selected===el)$('editText').value=el.innerText});paper.appendChild(el);return el}
+function render(template='classic'){
+ paper.querySelectorAll('.el').forEach(e=>e.remove());let t=template==='blank'?{}:(defaults[template]||defaults.classic),map=textMap();
+ Object.keys(t).forEach(id=>{let content=map[id]||'',box=[...t[id]];if(id==='courseCode'||id==='courseTitle'){let layout=val('courseLayout');if(layout==='row'){if(id==='courseCode')box=[55,245,135,34,14,true];else box=[195,245,345,42,14,true]}else if(layout==='column'){if(id==='courseCode')box=[150,225,295,30,14,true];else box=[55,270,485,42,14,true]}}let el=makeEl(id,content,box);if(!content)el.style.display='none';});
+ let year=makeEl('academicYear',map.academicYear||'',[150,685,295,25,12,true]);if(!map.academicYear)year.style.display='none';
+ if(logoData)addLogo();$('templates').querySelectorAll('.tpl').forEach(b=>b.classList.toggle('active',b.dataset.template===template));selected=null;updateInspector();applyZoom()
+}
+function addLogo(){let old=paper.querySelector('[data-id="logo"]');if(old)old.remove();let el=document.createElement('div');el.className='el logo';el.dataset.id='logo';el.style.left='45px';el.style.top='55px';el.style.width=val('logoWidth')+'px';el.style.height=val('logoHeight')+'px';let img=document.createElement('img');img.src=logoData;el.appendChild(img);el.addEventListener('pointerdown',startDrag);let h=document.createElement('span');h.className='handle';h.addEventListener('pointerdown',startResize);el.appendChild(h);paper.appendChild(el)}
+function select(el){if(selected)selected.classList.remove('selected');selected=el;if(el)el.classList.add('selected');updateInspector()}
+function updateInspector(){let e=selected;$('editText').value=e&&e.dataset.id!=='logo'?e.innerText:'';$('fontSize').value=e?parseFloat(e.style.fontSize)||14:14;$('fontFamily').value=e?e.style.fontFamily.replaceAll('"',''):'Times New Roman';$('textColor').value=e?rgbToHex(getComputedStyle(e).color):'#111111';$('textAlign').value=e?e.style.textAlign||'center':'center'}
+function rgbToHex(c){let m=c.match(/\d+/g);return m?'#'+m.slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join(''):'#111111'}
+let drag=null;
+function showGuides(on){$('guides').classList.toggle('active',!!on)}
+function startDrag(ev){if(ev.target.classList.contains('handle')||ev.target.isContentEditable)return;ev.preventDefault();let el=ev.currentTarget;select(el);drag={el,x:ev.clientX,y:ev.clientY,left:parseFloat(el.style.left)||0,top:parseFloat(el.style.top)||0,mode:'move'};showGuides(true);el.setPointerCapture(ev.pointerId);el.addEventListener('pointermove',moveDrag);el.addEventListener('pointerup',endDrag,{once:true});el.addEventListener('pointercancel',endDrag,{once:true})}
+function startResize(ev){ev.preventDefault();ev.stopPropagation();let el=ev.currentTarget.parentElement;select(el);drag={el,x:ev.clientX,y:ev.clientY,width:el.offsetWidth,height:el.offsetHeight,mode:'resize'};showGuides(true);el.setPointerCapture(ev.pointerId);el.addEventListener('pointermove',moveDrag);el.addEventListener('pointerup',endDrag,{once:true});el.addEventListener('pointercancel',endDrag,{once:true})}
+function moveDrag(ev){if(!drag)return;let scale=paper.getBoundingClientRect().width/595.28;if(drag.mode==='resize'){drag.el.style.width=Math.max(30,Math.min(560,drag.width+(ev.clientX-drag.x)/scale))+'px';drag.el.style.height=Math.max(22,Math.min(800,drag.height+(ev.clientY-drag.y)/scale))+'px';drag.el.style.minHeight=drag.el.style.height;return}
+ let left=drag.left+(ev.clientX-drag.x)/scale,top=drag.top+(ev.clientY-drag.y)/scale,w=drag.el.offsetWidth,h=drag.el.offsetHeight;
+ // Snap box edges and center to page left/center/right and top/middle/bottom.
+ const snap=7, xTargets=[0,(595.28-w)/2,595.28-w], yTargets=[0,(841.89-h)/2,841.89-h];
+ for(const target of xTargets){if(Math.abs(left-target)<=snap){left=target;break}}
+ for(const target of yTargets){if(Math.abs(top-target)<=snap){top=target;break}}
+ drag.el.style.left=Math.max(0,Math.min(595.28-w,left))+'px';drag.el.style.top=Math.max(0,Math.min(841.89-h,top))+'px';
+}
+function endDrag(ev){if(!drag)return;drag.el.removeEventListener('pointermove',moveDrag);showGuides(false);drag=null}
+function syncInputFromBox(el){let id=el.dataset.id,txt=el.innerText.trim();if(id==='university')$('university').value=txt;if(id==='department')$('department').value=txt;if(id==='doc'&&val('docType')==='Other')$('customDoc').value=txt;if(id==='courseTitle')$('courseTitle').value=txt;if(id==='courseCode')$('courseCode').value=txt;if(id==='section')$('section').value=txt.replace(/^Section:\s*/,'');if(id==='workNo')$('workNo').value=txt.replace(/^Assignment \/ Experiment No.:\s*/,'');if(id==='submittedTo')$('submittedTo').value=txt.replace(/^Submitted To:\n?/,'');if(id==='submittedBy')$('submittedBy').value=txt.replace(/^Submitted By:\n?/,'');if(id==='semester')$('semester').value=txt.replace(/^Semester:\s*/,'');if(id==='academicYear')$('academicYear').value=txt.replace(/^Academic Year:\s*/,'')}
+function update(){let map=textMap();paper.querySelectorAll('.el:not(.logo)').forEach(el=>{let id=el.dataset.id;if(map[id]!==undefined&&!el.isContentEditable){setBoxText(el,map[id]);el.style.display=map[id]?'':'none';}})}
+function applyZoom(){paper.style.transform=`scale(${zoom})`;$('zoomLabel').textContent=Math.round(zoom*100)+'%'}
+function addText(){let el=makeEl('custom-'+Date.now(),'Double-click to edit this text',[190,400,220,35,14,true]);el.style.fontWeight='normal';el.dataset.custom='1';select(el)}
+function bind(id,fn){$(id).addEventListener('input',fn);$(id).addEventListener('change',fn)}
+fields.forEach(id=>bind(id,()=>{if(id==='docType')$('customDocWrap').hidden=val('docType')!=='Other';update()}));
+$('courseLayout').addEventListener('change',()=>{let codeBox=paper.querySelector('[data-id=\"courseCode\"]'),titleBox=paper.querySelector('[data-id=\"courseTitle\"]');if(!codeBox)codeBox=makeEl('courseCode',val('courseCode'),[55,245,135,34,14,true]);if(!titleBox)titleBox=makeEl('courseTitle',val('courseTitle'),[195,245,345,42,14,true]);if(val('courseLayout')==='row'){Object.assign(codeBox.style,{left:'55px',top:'245px',width:'135px'});Object.assign(titleBox.style,{left:'195px',top:'245px',width:'345px'});}else if(val('courseLayout')==='column'){Object.assign(codeBox.style,{left:'150px',top:'225px',width:'295px'});Object.assign(titleBox.style,{left:'55px',top:'270px',width:'485px'});}else{Object.assign(codeBox.style,{left:'55px',top:'245px',width:'180px'});Object.assign(titleBox.style,{left:'255px',top:'245px',width:'285px'});}update()});
+$('templates').addEventListener('click',e=>{let b=e.target.closest('[data-template]');if(b)render(b.dataset.template)});
+$('addText').onclick=addText;
+$('deleteEl').onclick=()=>{if(selected){selected.remove();selected=null;updateInspector()}};
+$('resetLayout').onclick=()=>render(document.querySelector('.tpl.active')?.dataset.template||'classic');
+$('editText').addEventListener('input',()=>{if(selected&&selected.dataset.id!=='logo')setBoxText(selected,$('editText').value)});
+$('fontSize').oninput=()=>{if(selected)selected.style.fontSize=Math.max(6,Math.min(72,+$('fontSize').value||14))+'pt'};
+$('fontFamily').onchange=()=>{if(selected)selected.style.fontFamily=$('fontFamily').value};
+$('textColor').oninput=()=>{if(selected)selected.style.color=$('textColor').value};
+$('textAlign').onchange=()=>{if(selected)selected.style.textAlign=$('textAlign').value};
+$('boldBtn').onclick=()=>{if(selected)selected.style.fontWeight=getComputedStyle(selected).fontWeight==='700'?'normal':'bold'};
+$('italicBtn').onclick=()=>{if(selected)selected.style.fontStyle=getComputedStyle(selected).fontStyle==='italic'?'normal':'italic'};
+$('underlineBtn').onclick=()=>{if(selected)selected.style.textDecoration=getComputedStyle(selected).textDecorationLine==='underline'?'none':'underline'};
+$('bringFront').onclick=()=>{if(selected)selected.style.zIndex=++z};
+$('pageColor').oninput=()=>paper.style.background=$('pageColor').value;
+$('pageBorder').onchange=()=>paper.style.outline=$('pageBorder').value==='none'?'none':$('pageBorder').value;
+$('logoUpload').onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){alert('Please choose an image smaller than 5 MB.');e.target.value='';return}let r=new FileReader();r.onload=()=>{logoData=r.result;addLogo()};r.readAsDataURL(f)};
+$('logoWidth').oninput=$('logoHeight').oninput=()=>{let l=paper.querySelector('[data-id="logo"]');if(l){l.style.width=Math.max(20,Math.min(300,+$('logoWidth').value||105))+'px';l.style.height=Math.max(20,Math.min(300,+$('logoHeight').value||105))+'px'}};
+$('removeLogo').onclick=()=>{logoData='';paper.querySelector('[data-id="logo"]')?.remove();$('logoUpload').value=''};
+$('zoomIn').onclick=()=>{zoom=Math.min(1.5,zoom+.1);applyZoom()};$('zoomOut').onclick=()=>{zoom=Math.max(.5,zoom-.1);applyZoom()};$('fitBtn').onclick=()=>{zoom=Math.min(1,(stage.clientWidth-55)/595.28);applyZoom()};
+function serialize(){return {fields:Object.fromEntries(fields.map(id=>[id,$(id).value])),template:document.querySelector('.tpl.active')?.dataset.template||'classic',logoData,boxes:[...paper.querySelectorAll('.el')].map(e=>({id:e.dataset.id,text:e.innerText,left:e.style.left,top:e.style.top,width:e.style.width,height:e.style.height,fontSize:e.style.fontSize,fontFamily:e.style.fontFamily,color:e.style.color,textAlign:e.style.textAlign,fontWeight:e.style.fontWeight,fontStyle:e.style.fontStyle,textDecoration:e.style.textDecoration,zIndex:e.style.zIndex,display:e.style.display})),background:paper.style.background,outline:paper.style.outline}}
+$('saveBtn').onclick=()=>{try{localStorage.setItem('covermakerbd-design',JSON.stringify(serialize()));$('status').textContent='Design saved in this browser.'}catch(e){$('status').textContent='Could not save. The logo may be too large.'}};
+$('loadBtn').onclick=()=>{let raw=localStorage.getItem('covermakerbd-design');if(!raw){$('status').textContent='No saved design found in this browser.';return}try{let s=JSON.parse(raw);Object.entries(s.fields||{}).forEach(([k,v])=>{if($(k))$(k).value=v});logoData=s.logoData||'';render(s.template||'classic');paper.querySelectorAll('.el').forEach(e=>e.remove());(s.boxes||[]).forEach(b=>{let el=makeEl(b.id,b.text,[parseFloat(b.left)||0,parseFloat(b.top)||0,parseFloat(b.width)||200,parseFloat(b.height)||25,parseFloat(b.fontSize)||14,b.textAlign==='center']);Object.assign(el.style,{left:b.left,top:b.top,width:b.width,minHeight:b.height,fontSize:b.fontSize,fontFamily:b.fontFamily,color:b.color,textAlign:b.textAlign,fontWeight:b.fontWeight,fontStyle:b.fontStyle,textDecoration:b.textDecoration,zIndex:b.zIndex,display:b.display});if(b.id==='logo'&&logoData){el.classList.add('logo');el.textContent='';let im=document.createElement('img');im.src=logoData;el.appendChild(im);let h=document.createElement('span');h.className='handle';h.addEventListener('pointerdown',startResize);el.appendChild(h)}});paper.style.background=s.background||'#fff';paper.style.outline=s.outline||'none';$('customDocWrap').hidden=val('docType')!=='Other';$('status').textContent='Saved design loaded.'}catch(e){$('status').textContent='Saved design could not be opened.'}};
+$('pdfBtn').onclick=()=>{select(null);showGuides(false);window.print()};
+$('submissionDate').value=new Date().toISOString().slice(0,10);
+render('classic');$('customDocWrap').hidden=true;setTimeout(()=>{$('fitBtn').click()},100);
+})();
+</script>
+</body>
+</html>
